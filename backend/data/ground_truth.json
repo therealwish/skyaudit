@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "dataset_name": "SkyAudit exploratory Permian site cases",
+  "benchmark_policy": {
+    "positive_match_radius_m": 750,
+    "reference_date_tolerance_days": 14,
+    "negative_controls_are_verified_methane_absence": false,
+    "limitations": [
+      "Carbon Mapper observations establish a plume observed by an independent satellite or aircraft product at a point in time; they do not prove that the plume persisted until a nearby Sentinel-2 acquisition.",
+      "Solar, quarry, and urban controls are real land-use sites, not locations independently surveyed and confirmed methane-free.",
+      "A candidate passing the wind filter is not an independently confirmed methane detection.",
+      "The methane observations establish plumes in the Permian oil-and-gas basin, not attribution to a specific oil or gas facility.",
+      "Confusion counts are exploratory site-level screening results and must not be presented as validated operational precision or recall."
+    ]
+  },
+  "references": {
+    "carbon_mapper": {
+      "name": "Carbon Mapper public STAC API, L2B methane plume product",
+      "collection": "l2b-ch4",
+      "license": "Non-commercial use for the stated greenhouse-gas mitigation purpose; attribution and share-alike required for redistributed data and derivatives.",
+      "attribution": "Source: Carbon Mapper (data.carbonmapper.org)",
+      "terms_url": "https://carbonmapper.org/terms",
+      "stac_url": "https://api.carbonmapper.org/api/v1/stac/"
+    },
+    "eia": {
+      "name": "U.S. Energy Information Administration, Form EIA-860",
+      "url": "https://www.eia.gov/electricity/data/eia860/"
+    },
+    "openstreetmap": {
+      "name": "OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "positive-loving-2025-10-15",
+      "site": "Carbon Mapper methane plume observation, Loving County, Texas",
+      "county": "Loving",
+      "state": "TX",
+      "label": "positive",
+      "lat": 31.80794285,
+      "lon": -103.67960209132204,
+      "date": "2025-10-15",
+      "observation": {
+        "date": "2025-10-15",
+        "observed_at": "2025-10-15T18:29:00Z",
+        "platform": "tan-1",
+        "product": "L2B CH4",
+        "collection": "l2b-ch4",
+        "scene_id": "tan20251015t182900c05s4001",
+        "point_method": "representative point of the published plume footprint"
+      },
+      "nearest_epa_facility_context": {
+        "facility_id": "1012845",
+        "name": "Loving Gas Plant",
+        "operator": "TARGA RESOURCES CORP",
+        "distance_m": 2257.1,
+        "attribution": "nearest registry context only; source is not attributed to this facility"
+      },
+      "reference": {
+        "source": "Carbon Mapper",
+        "source_url": "https://api.carbonmapper.org/api/v1/stac/collections/l2b-ch4/items/tan20251015t182900c05s4001",
+        "attribution": "Source: Carbon Mapper (data.carbonmapper.org)",
+        "license": "Non-commercial; attribution and share-alike terms apply."
+      }
+    },
+    {
+      "case_id": "positive-reeves-2025-06-20",
+      "site": "Carbon Mapper methane plume observation, Reeves County, Texas",
+      "county": "Reeves",
+      "state": "TX",
+      "label": "positive",
+      "lat": 31.36711045,
+      "lon": -103.18403144045033,
+      "date": "2025-06-20",
+      "observation": {
+        "date": "2025-06-20",
+        "observed_at": "2025-06-20T18:25:42Z",
+        "platform": "tan-1",
+        "product": "L2B CH4",
+        "collection": "l2b-ch4",
+        "scene_id": "tan20250620t182542c47s4001",
+        "point_method": "representative point of the published plume footprint"
+      },
+      "nearest_epa_facility_context": {
+        "facility_id": "1012983",
+        "name": "Brazos Midstream - Comanche Plant",
+        "operator": "NHIP II BISON HOLDINGS LLC",
+        "distance_m": 6045.9,
+        "attribution": "nearest registry context only; source is not attributed to this facility"
+      },
+      "reference": {
+        "source": "Carbon Mapper",
+        "source_url": "https://api.carbonmapper.org/api/v1/stac/collections/l2b-ch4/items/tan20250620t182542c47s4001",
+        "attribution": "Source: Carbon Mapper (data.carbonmapper.org)",
+        "license": "Non-commercial; attribution and share-alike terms apply."
+      }
+    },
+    {
+      "case_id": "positive-ward-2025-10-10",
+      "site": "Carbon Mapper methane plume observation, Ward County, Texas",
+      "county": "Ward",
+      "state": "TX",
+      "label": "positive",
+      "lat": 31.54678155,
+      "lon": -103.10968065564946,
+      "date": "2025-10-10",
+      "observation": {
+        "date": "2025-10-10",
+        "observed_at": "2025-10-10T18:41:34Z",
+        "platform": "tan-1",
+        "product": "L2B CH4",
+        "collection": "l2b-ch4",
+        "scene_id": "tan20251010t184134c50s4001",
+        "point_method": "representative point of the published plume footprint"
+      },
+      "nearest_epa_facility_context": {
+        "facility_id": "1015132",
+        "name": "Omaha 175-176 Facility",
+        "operator": "MANTI TARKA PERMIAN OPERATING, LLC",
+        "distance_m": 20141.2,
+        "attribution": "nearest registry context only; source is not attributed to this facility"
+      },
+      "reference": {
+        "source": "Carbon Mapper",
+        "source_url": "https://api.carbonmapper.org/api/v1/stac/collections/l2b-ch4/items/tan20251010t184134c50s4001",
+        "attribution": "Source: Carbon Mapper (data.carbonmapper.org)",
+        "license": "Non-commercial; attribution and share-alike terms apply."
+      }
+    },
+    {
+      "case_id": "positive-lea-2025-08-22",
+      "site": "Carbon Mapper methane plume observation, Lea County, New Mexico",
+      "county": "Lea",
+      "state": "NM",
+      "label": "positive",
+      "lat": 32.20666515,
+      "lon": -103.39457634433532,
+      "date": "2025-08-22",
+      "observation": {
+        "date": "2025-08-22",
+        "observed_at": "2025-08-22T18:34:50Z",
+        "platform": "tan-1",
+        "product": "L2B CH4",
+        "collection": "l2b-ch4",
+        "scene_id": "tan20250822t183450c04s4001",
+        "point_method": "representative point of the published plume footprint"
+      },
+      "nearest_epa_facility_context": {
+        "facility_id": "1011064",
+        "name": "Red Hills Gas Processing Plant",
+        "operator": "LUCID ENERGY GROUP II LLC",
+        "distance_m": 11940.2,
+        "attribution": "nearest registry context only; source is not attributed to this facility"
+      },
+      "reference": {
+        "source": "Carbon Mapper",
+        "source_url": "https://api.carbonmapper.org/api/v1/stac/collections/l2b-ch4/items/tan20250822t183450c04s4001",
+        "attribution": "Source: Carbon Mapper (data.carbonmapper.org)",
+        "license": "Non-commercial; attribution and share-alike terms apply."
+      }
+    },
+    {
+      "case_id": "control-west-of-pecos-solar-2023-06-15",
+      "site": "West of the Pecos Solar",
+      "county": "Reeves",
+      "state": "TX",
+      "label": "negative_control",
+      "control_type": "solar_farm",
+      "lat": 31.4308,
+      "lon": -103.7289,
+      "date": "2023-06-15",
+      "observation": {
+        "date": "2023-06-15",
+        "point_method": "EIA-860 plant coordinate"
+      },
+      "reference": {
+        "source": "U.S. Energy Information Administration, Form EIA-860",
+        "source_url": "https://www.eia.gov/electricity/data/eia860/",
+        "dataset": "2024 Form EIA-860, plant and operable solar-generator tables",
+        "label_basis": "documented solar-generation site; not an independently verified methane-free location"
+      }
+    },
+    {
+      "case_id": "control-buckthorn-solar-2025-06-20",
+      "site": "Buckthorn Westex Solar",
+      "county": "Pecos",
+      "state": "TX",
+      "label": "negative_control",
+      "control_type": "solar_farm",
+      "lat": 30.57552,
+      "lon": -102.551292,
+      "date": "2025-06-20",
+      "observation": {
+        "date": "2025-06-20",
+        "point_method": "EIA-860 plant coordinate"
+      },
+      "reference": {
+        "source": "U.S. Energy Information Administration, Form EIA-860",
+        "source_url": "https://www.eia.gov/electricity/data/eia860/",
+        "dataset": "2024 Form EIA-860, plant and operable solar-generator tables",
+        "label_basis": "documented solar-generation site; not an independently verified methane-free location"
+      }
+    },
+    {
+      "case_id": "control-kyle-quarry-2025-06-20",
+      "site": "Kyle Quarry",
+      "county": "Culberson",
+      "state": "TX",
+      "label": "negative_control",
+      "control_type": "quarry",
+      "lat": 31.7098479,
+      "lon": -104.0957551,
+      "date": "2025-06-20",
+      "observation": {
+        "date": "2025-06-20",
+        "point_method": "OpenStreetMap-mapped quarry feature"
+      },
+      "reference": {
+        "source": "OpenStreetMap contributors",
+        "source_url": "https://www.openstreetmap.org/way/564435549",
+        "label_basis": "mapped quarry land use; not an independently verified methane-free location"
+      }
+    },
+    {
+      "case_id": "control-pecos-walmart-roof-2025-10-10",
+      "site": "Walmart store building, Pecos",
+      "county": "Reeves",
+      "state": "TX",
+      "label": "negative_control",
+      "control_type": "urban_roof",
+      "lat": 31.4088344,
+      "lon": -103.4883545,
+      "date": "2025-10-10",
+      "observation": {
+        "date": "2025-10-10",
+        "point_method": "OpenStreetMap-mapped building feature"
+      },
+      "reference": {
+        "source": "OpenStreetMap contributors",
+        "source_url": "https://www.openstreetmap.org/way/294826003",
+        "label_basis": "mapped urban retail building; not an independently verified methane-free location"
+      }
+    }
+  ]
+}

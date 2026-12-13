@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+from pyproj import Geod
 
 from app.config import EPA_MATCH_RADIUS_METERS
 
@@ -19,6 +20,7 @@ REQUIRED_COLUMNS = {
     "lon",
     "emissions_mt_co2e",
 }
+GEOD = Geod(ellps="WGS84")
 
 
 class RegistryDataError(RuntimeError):
@@ -126,3 +128,32 @@ def compare_to_registry(
         return results
     finally:
         connection.close()
+
+
+def nearby_facilities(
+    lat: float,
+    lon: float,
+    csv_path: str | Path,
+    radius_meters: float = 5_000.0,
+    limit: int = 100,
+) -> list[dict[str, Any]]:
+    """Return real EPA registry facilities within a geodesic radius."""
+    nearby = []
+    for facility_id, name, operator, fac_lat, fac_lon, emissions in _load_facilities(
+        Path(csv_path)
+    ):
+        _, _, distance = GEOD.inv(lon, lat, fac_lon, fac_lat)
+        if distance <= radius_meters:
+            nearby.append(
+                {
+                    "facility_id": facility_id,
+                    "name": name,
+                    "operator": operator,
+                    "lat": fac_lat,
+                    "lon": fac_lon,
+                    "emissions_mt_co2e": emissions,
+                    "distance_m": float(distance),
+                }
+            )
+    nearby.sort(key=lambda facility: facility["distance_m"])
+    return nearby[:limit]

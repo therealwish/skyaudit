@@ -1,9 +1,11 @@
-# SkyAudit — Phase 1
+# SkyAudit
 
-SkyAudit is a research prototype for inspecting Sentinel-2 SWIR anomalies against
-historical wind and EPA GHGRP facility locations. Phase 1 implements the
-scientific pipeline and its unit tests; API, benchmark, and frontend work are
-intentionally not included yet.
+SkyAudit is a research prototype for inspecting Sentinel-2 SWIR anomalies
+against historical wind and EPA GHGRP facility locations. Phases 1 and 2
+implement the real-data pipeline, PNG overlays, FastAPI endpoints, exploratory
+reference cases, and local demo caches. Phase 3 adds a Next.js/MapLibre
+dashboard for exploring curated and custom audits, evidence, and benchmark
+limitations.
 
 ## Setup
 
@@ -22,8 +24,8 @@ Set-Location backend
 python -m pytest
 ```
 
-The unit tests use deterministic arrays only to verify calculations; they do
-not generate or display detections as real observations.
+Synthetic unit-test arrays verify calculations only; they are never presented
+as satellite observations or methane detections.
 
 ## EPA facility data
 
@@ -65,6 +67,102 @@ thresholds. Because they occur within the solar-site ROI, they are a concrete
 false-positive warning, not validated methane detections. See the CLI output's
 scene metadata and limitations before interpreting any candidate.
 
+## API
+
+Start the backend from the `backend` directory:
+
+```powershell
+Set-Location backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+The API enables CORS for `http://localhost:3000` and
+`http://127.0.0.1:3000` by default. Override these origins with a comma-separated
+`SKYAUDIT_CORS_ORIGINS` environment variable.
+
+* `GET /api/audit?lat=31.8&lon=-103.5&date=2023-06-15` returns target and
+  baseline scene metadata, wind, verified candidates, rejected artifacts,
+  registry matches, nearby facilities, GeoJSON, and base64 PNG heatmap/RGB
+  overlays with the exact northwest/northeast/southeast/southwest image bounds.
+* `GET /api/cases` returns the curated case list and whether each case has a
+  disk cache.
+* `GET /api/benchmark` evaluates the curated cases using site-level distances,
+  reporting TP/FP/TN/FN, precision, recall, and per-case evidence.
+
+## Frontend
+
+Use Node.js 20.9 or newer. In one terminal, start the API from the project root:
+
+```powershell
+Set-Location backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+In a second terminal, install the frontend dependencies and start Next.js:
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. The frontend defaults to the API at
+`http://127.0.0.1:8000`; set `NEXT_PUBLIC_API_BASE` before starting Next.js to
+use a different API origin. The case selector loads locally cached demo audits.
+Custom coordinates and dates use the live audit endpoint and may take longer
+while scenes are retrieved and processed.
+
+The dashboard uses MapLibre GL JS with OpenStreetMap raster tiles
+([© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)).
+The ΔR and natural-color overlays are the georeferenced PNGs returned by the
+API. The honesty/benchmark panel displays the same case-level results as
+`/api/benchmark`.
+
+To build and run the production frontend:
+
+```powershell
+Set-Location frontend
+npm run build
+npm start
+```
+
+Prepare instant demo responses from real endpoints and imagery:
+
+```powershell
+python backend\scripts\prepare_demo_cache.py
+```
+
+This writes one JSON response per case under `backend\cache\`. The cache is
+git-ignored because it contains large, regenerable imagery. To refresh existing
+entries, add `--refresh`.
+
+## Exploratory references and benchmark
+
+`backend\data\ground_truth.json` contains four Carbon Mapper methane plume
+observations in Permian Basin counties (including Loving County), plus four
+real land-use controls: two EIA-listed solar installations, an OSM-mapped
+quarry, and an OSM-mapped urban retail building. The plume coordinates are
+representative points of public Carbon Mapper plume footprints. Carbon Mapper
+does not attribute these selected plume events to a particular nearby
+GHGRP-listed facility; each nearest-facility entry is context only.
+
+Carbon Mapper data are used under its published non-commercial terms, with
+required attribution and share-alike treatment for redistributed data and
+derivatives. See [Carbon Mapper's terms](https://carbonmapper.org/terms) before
+redistributing or using the dataset outside the stated climate-mitigation
+purpose. Control land use is documented, but no control is independently
+verified methane-free. Methane events are intermittent, and a nearby
+Sentinel-2 scene may be up to 14 days from a reference observation.
+
+The live Phase 2 run returned **TP=1, FP=2, TN=2, FN=3**, exploratory
+**precision=0.33** and **recall=0.25** under a 750 m site-match radius and a
+14-day positive-reference time window. These are computed from the actual
+cached audits, but they are **not scientifically validated detector metrics**:
+positive observations may not persist to the Sentinel-2 overpass, the controls
+are not verified negatives, and wind-screened candidates are not confirmed
+methane detections. See `/api/benchmark` for the dated scene IDs, offsets, and
+per-case distances.
+
 ## Method and limitations
 
 The Phase 1 pipeline selects a target scene within ±14 days, then a baseline
@@ -82,3 +180,10 @@ positives or omissions. Wind alignment is not source attribution. GHGRP's
 reporting scope and thresholds mean absence from its registry is not proof of
 unreported emissions. All future benchmark claims must use documented
 observations and disclose the limits of their ground truth.
+
+## AI coding tools
+
+Implementation was assisted by GitHub Copilot using the Copilot SDK in Visual
+Studio Code. Human review and local tests/builds were used to validate the
+result; the scientific data, measurements, and benchmark limitations are
+documented separately above.

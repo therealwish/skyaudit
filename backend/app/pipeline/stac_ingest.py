@@ -49,6 +49,7 @@ class IngestResult:
     target_b12: np.ndarray
     baseline_b11: np.ndarray
     baseline_b12: np.ndarray
+    rgb: np.ndarray
     valid_mask: np.ndarray
     transform: Any
     crs: Any
@@ -225,6 +226,42 @@ def _read_asset(
         return destination, target_transform, target_crs
 
 
+def _read_rgb(
+    item: Any,
+    bbox: list[float],
+    template: tuple[int, int, Any, Any],
+) -> np.ndarray:
+    """Read the scene visual asset, falling back to aligned Sentinel RGB bands."""
+    if "visual" not in item.assets:
+        bands = [
+            _read_asset(item, band, bbox, template=template)[0]
+            for band in ("B04", "B03", "B02")
+        ]
+        return np.stack(bands, axis=-1)
+
+    height, width, target_transform, target_crs = template
+    with rasterio.open(item.assets["visual"].href) as src:
+        if src.count < 3:
+            raise SatelliteDataError(
+                f"Scene {item.id} visual asset has fewer than three color bands."
+            )
+        window = _window_for_bbox(src, bbox)
+        source = src.read((1, 2, 3), window=window)
+        source_transform = src.window_transform(window)
+        destination = np.zeros((3, height, width), dtype=np.float32)
+        for index in range(3):
+            reproject(
+                source=source[index],
+                destination=destination[index],
+                src_transform=source_transform,
+                src_crs=src.crs,
+                dst_transform=target_transform,
+                dst_crs=target_crs,
+                resampling=Resampling.bilinear,
+            )
+    return np.moveaxis(destination, 0, -1)
+
+
 def load_scene_pair(lat: float, lon: float, requested_date: date) -> IngestResult:
     target_item, baseline_item = select_scene_pair(lat, lon, requested_date)
     bbox = _roi_bbox(lat, lon)
@@ -241,6 +278,7 @@ def load_scene_pair(lat: float, lon: float, requested_date: date) -> IngestResul
     baseline_scl, _, _ = _read_asset(
         baseline_item, "SCL", bbox, template=template, categorical=True
     )
+    rgb = _read_rgb(target_item, bbox, template)
 
     valid = (
         ~np.isin(target_scl, MASKED_SCL_CLASSES)
@@ -266,6 +304,7 @@ def load_scene_pair(lat: float, lon: float, requested_date: date) -> IngestResul
         target_b12=target_b12,
         baseline_b11=baseline_b11,
         baseline_b12=baseline_b12,
+        rgb=rgb,
         valid_mask=valid,
         transform=transform,
         crs=crs,
